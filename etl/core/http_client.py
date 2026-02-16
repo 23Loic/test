@@ -144,7 +144,11 @@ class HTTPClient:
                 await limiter.acquire()
             _, body = await self._request_with_retry("GET", url, params=params)
             import json
-            return json.loads(body)
+            try:
+                result = json.loads(body)
+            except (json.JSONDecodeError, TypeError):
+                return None
+            return result if isinstance(result, (dict, list)) else None
         finally:
             if semaphore:
                 semaphore.release()

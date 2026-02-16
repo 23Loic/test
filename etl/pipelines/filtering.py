@@ -114,7 +114,7 @@ async def _check_europe_batch(
 
         try:
             data = await client.get_json(url, params=params)
-            has_occurrence = bool(data and data.get("count", 0) > 0)
+            has_occurrence = isinstance(data, dict) and data.get("count", 0) > 0
             results[species_key] = has_occurrence
             state.complete_task(pipeline_name, species_key)
             progress.advance(success=True)

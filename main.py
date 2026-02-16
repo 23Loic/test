@@ -25,6 +25,10 @@ def _configure_logging() -> None:
     """Configure structlog pour des logs lisibles en console et JSON en fichier."""
     settings.ensure_dirs()
 
+    import logging
+
+    log_level = getattr(logging, settings.log_level.upper(), logging.INFO)
+
     structlog.configure(
         processors=[
             structlog.contextvars.merge_contextvars,
@@ -32,9 +36,7 @@ def _configure_logging() -> None:
             structlog.processors.TimeStamper(fmt="iso"),
             structlog.dev.ConsoleRenderer(),
         ],
-        wrapper_class=structlog.make_filtering_bound_logger(
-            structlog.get_level_from_name(settings.log_level)
-        ),
+        wrapper_class=structlog.make_filtering_bound_logger(log_level),
     )
 
 

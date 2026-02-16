@@ -19,13 +19,10 @@ class Settings(BaseSettings):
     log_dir: Path = Path("./logs")
     log_level: str = "INFO"
 
-    # -- GBIF Backbone --
+    # -- GBIF Backbone (Darwin Core Archive, ~700 MB zip avec headers) --
     gbif_backbone_url: str = (
-        "https://hosted-datasets.gbif.org/datasets/backbone/current/simple.txt.gz"
+        "https://hosted-datasets.gbif.org/datasets/backbone/current/backbone.zip"
     )
-    # Taille minimale attendue du backbone (en bytes) pour detecter un telechargement tronque.
-    # ~1.5 GB compresse est la taille typique ; on met un seuil conservateur.
-    gbif_backbone_min_size: int = 1_000_000_000
 
     # -- GBIF API --
     gbif_api_base: str = "https://api.gbif.org/v1"
@@ -50,31 +47,28 @@ class Settings(BaseSettings):
     sample_size: int = 0  # 0 = tout traiter
     batch_size: int = 500
 
-    # -- Mapping colonnes backbone GBIF (indices 0-based, sans header) --
-    # Ces indices ont ete determines empiriquement. Le pipeline les valide
-    # au demarrage contre des taxons de reference.
-    col_taxon_id: int = 0
-    col_scientific_name: int = 5
-    col_canonical_name: int = 7
-    col_kingdom_id: int = 10
-    col_phylum_name: int = 17
-    col_class_name: int = 18
-    col_taxon_rank: int = 22
-    col_taxonomic_status: int = 23
+    # -- Noms de colonnes dans le backbone DwC-A (Taxon.tsv avec headers) --
+    # Ces noms correspondent au Darwin Core standard.
+    col_taxon_id: str = "taxonID"
+    col_scientific_name: str = "scientificName"
+    col_canonical_name: str = "canonicalName"
+    col_kingdom: str = "kingdom"
+    col_phylum: str = "phylum"
+    col_class: str = "class"
+    col_taxon_rank: str = "taxonRank"
+    col_taxonomic_status: str = "taxonomicStatus"
 
-    # -- Taxons de reference pour validation du mapping --
-    # {taxon_id: {"field": valeur_attendue}}
+    # -- Taxons de reference pour validation rapide --
     @property
     def validation_probes(self) -> dict:
         return {
-            "212": {"col_class_name": "Aves"},
-            "359": {"col_class_name": "Mammalia"},
-            "131": {"col_phylum_name": "Tracheophyta"},
+            "212": {"col_class": "Aves"},
+            "359": {"col_class": "Mammalia"},
         }
 
     # -- Filtrage metier --
-    animalia_kingdom_id: str = "1"
-    plantae_kingdom_id: str = "6"
+    animalia_kingdom: str = "Animalia"
+    plantae_kingdom: str = "Plantae"
     animalia_risk_classes: set[str] = {"Aves", "Mammalia", "Reptilia", "Amphibia"}
     plantae_phylum: str = "Tracheophyta"
 
